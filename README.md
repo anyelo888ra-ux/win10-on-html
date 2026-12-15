@@ -1,20 +1,32 @@
-### win10-on-html
+# win10-on-html — Windows 10 Web Edition
 
-Un simulador web interactivo de la interfaz de Windows 10 construido utilizando tecnologías web nativas (HTML, CSS y JavaScript). Este entorno virtual se ejecuta completamente desde el navegador en cualquier dispositivo sin requerir descargas ni instalaciones. 
+Un escritorio inspirado en Windows 10, construido con HTML, CSS y JavaScript nativos. Funciona desde el navegador y conserva la interfaz original del proyecto.
 
-### Características incluidas
+## Funciones
 
-* Escritorio personalizado con imagen de fondo en alta definición (wallpaper.jpg).
-* Iconos de sistema interactivos ("Este equipo" y "Papelera de reciclaje") cargados de forma local, con selección con un clic y apertura mediante doble clic rápido.
-* Menú de inicio dinámico con diseño oscuro traslúcido y lista de aplicaciones.
-* Menú contextual personalizado para el clic derecho que bloquea el menú por defecto del navegador e incluye la función de "Actualizar" con parpadeo visual.
-* Ventanas flotantes múltiples que se pueden arrastrar libremente por el escritorio y cambian su orden de profundidad (se ponen al frente) al hacerles clic.
-* Aplicación de Bloc de Notas completamente funcional donde puedes escribir texto real desde tu teclado.
-* Reloj digital en la barra de tareas que sincroniza la hora (AM/PM) y la fecha exacta de tu dispositivo en tiempo real.
-* Botón de energía simulado que ejecuta una pantalla negra de apagado y reinicia el sistema automáticamente tras 3 segundos.
+- Escritorio con wallpaper, accesos directos y reloj en tiempo real.
+- Menú contextual de clic derecho original, con «Actualizar» y sus opciones conservadas.
+- Menú Inicio y ventanas flotantes que se pueden mover.
+- Bloc de notas con guardado automático en el almacenamiento local del navegador.
+- **Microsoft Edge Web**: ventana de navegador con barra de direcciones, navegación integrada y opción para abrir páginas en una pestaña externa.
+- **Microsoft Store**: catálogo de aplicaciones web que se pueden instalar en el menú Inicio. Las instalaciones se guardan localmente en el navegador; no son instaladores de Windows.
+- **Calculadora** funcional.
+- **Configuración** con fondos alternativos del escritorio.
+- **Paint Web** para dibujar con mouse o pantalla táctil.
+- Favicon SVG propio.
 
-### Tecnologías utilizadas
+## Nota sobre el navegador
 
-* HTML5: Estructura limpia y semántica de los componentes del sistema.
-* CSS3: Estilos fieles a Windows 10, posicionamiento absoluto y efectos de desenfoque.
-* JavaScript (Vanilla JS): Control total del DOM, lógica de arrastre (drag & drop), eventos del mouse y actualización del reloj del sistema.
+Algunos sitios impiden que sus páginas se muestren dentro de un `iframe` por políticas de seguridad. Cuando eso ocurra, usa el botón de abrir en pestaña externa del navegador integrado. Esta simulación no reemplaza un navegador Chromium completo.
+
+## Datos locales
+
+Las preferencias, aplicaciones instaladas y texto del Bloc de notas se guardan en `localStorage` del navegador. Borrar los datos del sitio puede eliminar esa información.
+
+## Tecnologías
+
+- HTML5
+- CSS3
+- JavaScript Vanilla
+- SVG
+- Canvas 2D
