@@ -1,3 +1,4 @@
+let ignoreNextDesktopClick=false;
 // ==========================================
 // CAPTURA DE ELEMENTOS DEL SISTEMA
 // ==========================================
@@ -55,7 +56,8 @@ shortcuts.forEach(shortcut => {
 document.addEventListener('click', function(e) {
   if (!customMenu.contains(e.target)) customMenu.style.display = 'none';
   if (!startMenu.contains(e.target) && e.target !== startWinBtn) startMenu.style.display = 'none';
-  if (!e.target.closest('.shortcut')) shortcuts.forEach(s => s.classList.remove('selected'));
+  if (!e.target.closest('.shortcut') && !ignoreNextDesktopClick) shortcuts.forEach(s => s.classList.remove('selected'));
+  if(ignoreNextDesktopClick) ignoreNextDesktopClick=false;
 });
 
 // ==========================================
@@ -320,6 +322,7 @@ function makeDesktopIcon(type,name,content='',extra={}){
  });
  icon.addEventListener('dblclick',e=>{
   e.stopPropagation();
+  if(icon.dataset.virtual==='bat'){document.getElementById('bat-editor').value=icon.dataset.virtualContent||'';openApp('terminal');return;}
   if(type==='txt'){
    noteArea.value=icon.dataset.virtualContent||'';
    localStorage.setItem('win10-notepad-text',noteArea.value);
@@ -445,7 +448,7 @@ document.addEventListener('pointermove',e=>{
  }
 });
 document.addEventListener('pointerup',()=>{
- if(selecting){selecting=false;selectionBox.hidden=true;}
+ if(selecting){selecting=false;selectionBox.hidden=true;if(dragMoved)ignoreNextDesktopClick=true;}
  if(movingIcon){movingIcon.classList.remove('dragging');movingIcon=null;moveOrigin=null;iconOrigin=null;}
 });
 
@@ -494,7 +497,7 @@ if(batOption)batOption.addEventListener('click',()=>{
 /* Malware Lab visual: patrón GDI inventado y cursor falso local */
 const gdiStage=document.getElementById('gdi-stage'),gdiCanvas=document.getElementById('gdi-canvas'),gdiCtx=gdiCanvas.getContext('2d'),fakeCursor=document.getElementById('fake-cursor');
 let gdiTimer=null,gdiCount=0,gdiAudio=null;
-function drawGdi(){const w=gdiCanvas.width,h=gdiCanvas.height;gdiCtx.fillStyle='rgba(5,9,22,.22)';gdiCtx.fillRect(0,0,w,h);
+function drawGdi(){const w=gdiCanvas.width,h=gdiCanvas.height;fakeCursor.style.left=((Math.sin(gdiCount*.055)*.42+.5)*gdiStage.clientWidth)+'px';fakeCursor.style.top=((Math.cos(gdiCount*.043)*.42+.5)*gdiStage.clientHeight)+'px';gdiCtx.fillStyle='rgba(5,9,22,.22)';gdiCtx.fillRect(0,0,w,h);
  for(let i=0;i<14;i++){const x=(Math.sin(gdiCount*.035+i*2.1)*.5+.5)*w,y=(Math.cos(gdiCount*.027+i*1.7)*.5+.5)*h;gdiCtx.strokeStyle='hsl('+((gdiCount*3+i*27)%360)+' 95% 62%)';gdiCtx.lineWidth=2;gdiCtx.strokeRect(x,y,35+(i*17)%130,24+(i*13)%85);}gdiCount++;}
 function demoBeep(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!gdiAudio)gdiAudio=new AC();const o=gdiAudio.createOscillator(),g=gdiAudio.createGain();o.frequency.value=440+(gdiCount%4)*65;g.gain.value=.025;o.connect(g);g.connect(gdiAudio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,gdiAudio.currentTime+.08);o.stop(gdiAudio.currentTime+.09);}catch{}}
 document.getElementById('gdi-start').addEventListener('click',()=>{if(gdiTimer)return;fakeCursor.classList.add('active');document.getElementById('gdi-stage-label').textContent='Efecto ficticio activo · pulsa Detener para restaurar';gdiTimer=setInterval(()=>{drawGdi();if(document.getElementById('gdi-sound').checked&&gdiCount%20===0)demoBeep();},75);});
