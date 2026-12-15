@@ -238,19 +238,74 @@ document.querySelectorAll('[data-install]').forEach(btn=>btn.addEventListener('c
  const menu=document.querySelector('.start-apps');
  if(!menu.querySelector('[data-launch="'+id+'"]')){const el=document.createElement('div');el.className='app-item';el.dataset.launch=id;el.textContent=names[id];el.addEventListener('click',()=>{if(id==='notepad'){notepadWindow.style.display='flex';llevarAlFrente(notepadWindow);startMenu.style.display='none';}else openApp(id);});menu.appendChild(el);}
 }));
-/* Navegador: Google con parámetro igu y alternativa de pestaña externa */
-const browserAddress=document.getElementById('browser-address'),browserFrame=document.getElementById('browser-frame');
-function navigateBrowser(){
- let value=browserAddress.value.trim();if(!value)return;
- if(!/^https?:\/\//i.test(value)){value=value.includes('.')?'https://'+value:'https://www.google.com/search?igu=1&q='+encodeURIComponent(value);}
- browserAddress.value=value;browserFrame.src=value;
+/* Google Chrome simulado: Google en iframe y página de inicio propia para Bing. */
+const browserAddress=document.getElementById('browser-address');
+const browserFrame=document.getElementById('browser-frame');
+const browserFrameWrap=document.getElementById('browser-frame-wrap');
+const chromeHome=document.getElementById('chrome-home');
+const browserEngine=document.getElementById('browser-engine');
+const chromeTabs=document.getElementById('chrome-tabs');
+let chromePages=[{url:'',title:'Nueva pestaña',history:[],index:-1,engine:'google'}];
+let activeChromeTab=0;
+function activePage(){return chromePages[activeChromeTab];}
+function showChromePage(){
+ const page=activePage();
+ browserAddress.value=page.url||'';
+ browserEngine.value=page.engine;
+ const onHome=!page.url;
+ chromeHome.hidden=!onHome;
+ browserFrameWrap.hidden=onHome;
+ if(!onHome)browserFrame.src=page.url;
+ document.querySelectorAll('[data-engine-home]').forEach(b=>b.classList.toggle('active',b.dataset.engineHome===page.engine));
+ renderChromeTabs();
 }
+function renderChromeTabs(){
+ chromeTabs.querySelectorAll('.chrome-tab').forEach(b=>b.remove());
+ chromePages.forEach((page,i)=>{
+  const tab=document.createElement('button');tab.className='chrome-tab'+(i===activeChromeTab?' active':'');
+  tab.textContent=page.title||'Nueva pestaña';tab.title=page.url||'Nueva pestaña';
+  tab.addEventListener('click',()=>{activeChromeTab=i;showChromePage();});
+  chromeTabs.insertBefore(tab,document.getElementById('chrome-new-tab'));
+ });
+}
+function setChromeHome(engine){
+ const page=activePage();page.url='';page.title='Nueva pestaña';page.engine=engine||page.engine;
+ showChromePage();
+}
+function openChromeUrl(url,title){
+ const page=activePage();page.engine=browserEngine.value;
+ page.history=page.history.slice(0,page.index+1);page.history.push(url);page.index=page.history.length-1;
+ page.url=url;page.title=title||(()=>{try{return new URL(url).hostname;}catch{return 'Página';}})();
+ showChromePage();
+}
+function searchChrome(raw){
+ const value=String(raw||'').trim();if(!value)return;
+ const engine=browserEngine.value;
+ let url;
+ if(/^https?:\/\//i.test(value))url=value;
+ else if(/^[\w-]+\.[a-z]{2,}(\/.*)?$/i.test(value))url='https://'+value;
+ else url=engine==='bing'?'https://bing.com/search?q='+encodeURIComponent(value):'https://www.google.com/search?igu=1&q='+encodeURIComponent(value);
+ openChromeUrl(url,value.length>25?value.slice(0,25)+'…':value);
+}
+function navigateBrowser(){searchChrome(browserAddress.value);}
 document.getElementById('browser-go').addEventListener('click',navigateBrowser);
 browserAddress.addEventListener('keydown',e=>{if(e.key==='Enter')navigateBrowser();});
-document.getElementById('browser-reload').addEventListener('click',()=>{try{browserFrame.contentWindow.location.reload();}catch{browserFrame.src=browserFrame.src;}});
-document.getElementById('browser-external').addEventListener('click',()=>window.open(browserAddress.value,'_blank','noopener'));
-document.getElementById('browser-back').addEventListener('click',()=>{try{browserFrame.contentWindow.history.back();}catch{}});
-document.getElementById('browser-forward').addEventListener('click',()=>{try{browserFrame.contentWindow.history.forward();}catch{}});
+document.getElementById('chrome-home-go').addEventListener('click',()=>searchChrome(document.getElementById('chrome-home-search').value));
+document.getElementById('chrome-home-search').addEventListener('keydown',e=>{if(e.key==='Enter')searchChrome(e.target.value);});
+browserEngine.addEventListener('change',()=>{activePage().engine=browserEngine.value;document.querySelectorAll('[data-engine-home]').forEach(b=>b.classList.toggle('active',b.dataset.engineHome===browserEngine.value));});
+document.querySelectorAll('[data-engine-home]').forEach(b=>b.addEventListener('click',()=>{browserEngine.value=b.dataset.engineHome;setChromeHome(b.dataset.engineHome);}));
+document.querySelectorAll('[data-quick-url]').forEach(b=>b.addEventListener('click',()=>{
+ const url=b.dataset.quickUrl;
+ if(url.includes('bing.com')){browserEngine.value='bing';setChromeHome('bing');}
+ else openChromeUrl(url);
+}));
+document.getElementById('browser-home').addEventListener('click',()=>setChromeHome(activePage().engine));
+document.getElementById('browser-reload').addEventListener('click',()=>{if(activePage().url)browserFrame.src=activePage().url;else showChromePage();});
+document.getElementById('browser-external').addEventListener('click',()=>{const url=activePage().url;if(url)window.open(url,'_blank','noopener');});
+document.getElementById('browser-back').addEventListener('click',()=>{const p=activePage();if(p.index>0){p.index--;p.url=p.history[p.index];p.title='Página anterior';showChromePage();}});
+document.getElementById('browser-forward').addEventListener('click',()=>{const p=activePage();if(p.index<p.history.length-1){p.index++;p.url=p.history[p.index];p.title='Página';showChromePage();}});
+document.getElementById('chrome-new-tab').addEventListener('click',()=>{chromePages.push({url:'',title:'Nueva pestaña',history:[],index:-1,engine:'google'});activeChromeTab=chromePages.length-1;showChromePage();});
+showChromePage();
 /* Calculadora */
 let calcValue='0',calcStored=null,calcOperator=null,calcFresh=false;
 const calcDisplay=document.getElementById('calc-display');
