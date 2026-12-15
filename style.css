@@ -28,3 +28,6 @@ body.wallpaper-dark #desktop{background-image:linear-gradient(135deg,#161b22,#05
 .paint-toolbar{height:45px;display:flex;align-items:center;gap:18px;padding:6px 12px;background:#eee;color:#222}
 #paint-canvas{display:block;width:100%;height:calc(100% - 79px);background:#fff;touch-action:none;cursor:crosshair}
 @media(max-width:600px){.app-window{width:96vw;height:82vh}.store-layout aside{width:115px;padding:12px 8px}.store-layout main{padding:12px}.store-card{grid-template-columns:36px 1fr}.browser-toolbar{gap:3px;padding:4px}.browser-toolbar button{padding:6px}}
+
+/* Mantener las ventanas compatibles con el arrastre clásico */
+.app-window{left:4%;top:6%;transform:none}
