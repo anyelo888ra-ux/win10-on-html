@@ -190,3 +190,84 @@ function actualizarReloj() {
 // Ejecutar la función inmediatamente al cargar y luego cada 1 segundo
 actualizarReloj();
 setInterval(actualizarReloj, 1000);
+
+/* ==========================================
+   WINDOWS 10 WEB EDITION - APLICACIONES EXTRA
+   El menú de clic derecho original se conserva.
+========================================== */
+const installedApps = new Set(JSON.parse(localStorage.getItem('win10-installed-apps') || '["notepad","browser","store","settings"]'));
+function saveInstalledApps(){localStorage.setItem('win10-installed-apps',JSON.stringify([...installedApps]));}
+function openApp(name){
+ const win=document.querySelector('[data-app-window="'+name+'"]');
+ if(!win)return;
+ win.style.display='flex';win.style.transform='';win.style.left='50%';win.style.top='50%';
+ win.style.transform='translate(-50%,-50%)';llevarAlFrente(win);startMenu.style.display='none';
+}
+document.querySelectorAll('[data-launch]').forEach(item=>item.addEventListener('click',()=>openApp(item.dataset.launch)));
+document.querySelectorAll('[data-app-window] [data-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('.window').style.display='none'));
+document.querySelectorAll('[data-app-window] [data-minimize]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('.window').style.display='none'));
+document.querySelectorAll('[data-app-window] [data-maximize]').forEach(btn=>btn.addEventListener('click',()=>{
+ const w=btn.closest('.window');const maximized=w.dataset.maximized==='yes';
+ if(maximized){w.style.width='min(900px,92vw)';w.style.height='min(650px,82vh)';w.style.left='50%';w.style.top='50%';w.style.transform='translate(-50%,-50%)';w.dataset.maximized='no';}
+ else{w.style.width='100vw';w.style.height='calc(100vh - 40px)';w.style.left='0';w.style.top='0';w.style.transform='none';w.dataset.maximized='yes';}
+}));
+/* Store: instalación local de apps de esta simulación */
+function refreshStore(){
+ document.querySelectorAll('[data-install]').forEach(btn=>{const id=btn.dataset.install;btn.textContent=installedApps.has(id)?'Instalado':'Instalar';btn.classList.toggle('installed',installedApps.has(id));});
+}
+refreshStore();
+document.querySelectorAll('[data-install]').forEach(btn=>btn.addEventListener('click',()=>{
+ const id=btn.dataset.install;
+ if(installedApps.has(id)){document.getElementById('store-status').textContent='La aplicación ya está instalada.';return;}
+ installedApps.add(id);saveInstalledApps();refreshStore();
+ document.getElementById('store-status').textContent='Aplicación instalada en este Windows simulado.';
+ const names={calculator:'🧮 Calculadora',paint:'🎨 Paint',notepad:'📝 Bloc de notas',settings:'⚙️ Configuración'};
+ const menu=document.querySelector('.start-apps');
+ if(!menu.querySelector('[data-launch="'+id+'"]')){const el=document.createElement('div');el.className='app-item';el.dataset.launch=id;el.textContent=names[id];el.addEventListener('click',()=>{if(id==='notepad'){notepadWindow.style.display='flex';llevarAlFrente(notepadWindow);startMenu.style.display='none';}else openApp(id);});menu.appendChild(el);}
+}));
+/* Navegador: Google con parámetro igu y alternativa de pestaña externa */
+const browserAddress=document.getElementById('browser-address'),browserFrame=document.getElementById('browser-frame');
+function navigateBrowser(){
+ let value=browserAddress.value.trim();if(!value)return;
+ if(!/^https?:\/\//i.test(value)){value=value.includes('.')?'https://'+value:'https://www.google.com/search?igu=1&q='+encodeURIComponent(value);}
+ browserAddress.value=value;browserFrame.src=value;
+}
+document.getElementById('browser-go').addEventListener('click',navigateBrowser);
+browserAddress.addEventListener('keydown',e=>{if(e.key==='Enter')navigateBrowser();});
+document.getElementById('browser-reload').addEventListener('click',()=>{try{browserFrame.contentWindow.location.reload();}catch{browserFrame.src=browserFrame.src;}});
+document.getElementById('browser-external').addEventListener('click',()=>window.open(browserAddress.value,'_blank','noopener'));
+document.getElementById('browser-back').addEventListener('click',()=>{try{browserFrame.contentWindow.history.back();}catch{}});
+document.getElementById('browser-forward').addEventListener('click',()=>{try{browserFrame.contentWindow.history.forward();}catch{}});
+/* Calculadora */
+let calcValue='0',calcStored=null,calcOperator=null,calcFresh=false;
+const calcDisplay=document.getElementById('calc-display');
+function calcUpdate(){calcDisplay.value=calcValue;}
+document.querySelectorAll('[data-calc]').forEach(btn=>btn.addEventListener('click',()=>{
+ const key=btn.dataset.calc;
+ if(key==='C'){calcValue='0';calcStored=null;calcOperator=null;calcFresh=false;}
+ else if(key==='⌫'){calcValue=calcValue.length>1?calcValue.slice(0,-1):'0';}
+ else if('0123456789.'.includes(key)){if(calcFresh){calcValue='0';calcFresh=false;}if(key==='.'&&!calcValue.includes('.'))calcValue+='.';else if(key!=='.')calcValue=calcValue==='0'?key:calcValue+key;}
+ else if(key==='='){if(calcStored!==null&&calcOperator){const a=Number(calcStored),b=Number(calcValue);let r=calcOperator==='+'?a+b:calcOperator==='−'?a-b:calcOperator==='×'?a*b:b===0?NaN:a/b;calcValue=Number.isFinite(r)?String(Number(r.toFixed(8))):'Error';calcStored=null;calcOperator=null;calcFresh=true;}}
+ else{calcStored=calcValue;calcOperator=key;calcFresh=true;}
+ calcUpdate();
+}));
+/* Configuración de fondo */
+document.querySelectorAll('[data-wallpaper]').forEach(btn=>btn.addEventListener('click',()=>{
+ document.body.classList.remove('wallpaper-blue','wallpaper-dark');
+ if(btn.dataset.wallpaper==='blue')document.body.classList.add('wallpaper-blue');
+ if(btn.dataset.wallpaper==='dark')document.body.classList.add('wallpaper-dark');
+ localStorage.setItem('win10-wallpaper',btn.dataset.wallpaper);
+}));
+const savedWallpaper=localStorage.getItem('win10-wallpaper');
+if(savedWallpaper==='blue'||savedWallpaper==='dark')document.body.classList.add('wallpaper-'+savedWallpaper);
+/* Paint Web: dibujo con mouse o táctil */
+const paintCanvas=document.getElementById('paint-canvas'),paintCtx=paintCanvas.getContext('2d');
+let painting=false;
+function paintPoint(e){const r=paintCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*paintCanvas.width/r.width,y:(e.clientY-r.top)*paintCanvas.height/r.height};}
+paintCanvas.addEventListener('pointerdown',e=>{painting=true;paintCanvas.setPointerCapture(e.pointerId);const p=paintPoint(e);paintCtx.beginPath();paintCtx.moveTo(p.x,p.y);});
+paintCanvas.addEventListener('pointermove',e=>{if(!painting)return;const p=paintPoint(e);paintCtx.strokeStyle=document.getElementById('paint-color').value;paintCtx.lineWidth=Number(document.getElementById('paint-size').value);paintCtx.lineCap='round';paintCtx.lineJoin='round';paintCtx.lineTo(p.x,p.y);paintCtx.stroke();});
+paintCanvas.addEventListener('pointerup',()=>painting=false);paintCanvas.addEventListener('pointercancel',()=>painting=false);
+document.getElementById('paint-clear').addEventListener('click',()=>paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height));
+/* Bloc de notas: guardar el contenido automáticamente */
+const noteArea=document.querySelector('.notepad-textarea');
+if(noteArea){noteArea.value=localStorage.getItem('win10-notepad-text')||'';noteArea.addEventListener('input',()=>localStorage.setItem('win10-notepad-text',noteArea.value));}
