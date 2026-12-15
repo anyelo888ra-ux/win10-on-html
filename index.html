@@ -85,10 +85,10 @@
   <!-- Lista de aplicaciones simuladas -->
   <div class="start-apps">
     <div class="app-item font-bold">Más usadas</div>
-    <div class="app-item">🌐 Google Chrome</div>
+    <div class="app-item" data-launch="browser">🌐 Google Chrome</div>
     <div class="app-item">📝 Bloc de notas</div>
     <div class="app-item">🎮 Roblox</div>
-    <div class="app-item" data-launch="browser">🌐 Microsoft Edge</div>
+    
     <div class="app-item" data-launch="store">🛍️ Microsoft Store</div>
     <div class="app-item" data-launch="calculator">🧮 Calculadora</div>
     <div class="app-item" data-launch="settings">⚙️ Configuración</div>
@@ -150,10 +150,31 @@
 
 
 <!-- Aplicaciones adicionales de Windows 10 Web Edition -->
-<div id="browser-window" class="window app-window" data-app-window="browser">
-  <div class="window-header"><div class="window-title">🌐 Microsoft Edge</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
-  <div class="browser-toolbar"><button id="browser-back" title="Atrás">‹</button><button id="browser-forward" title="Adelante">›</button><button id="browser-reload" title="Recargar">↻</button><input id="browser-address" value="https://www.google.com/search?igu=1" aria-label="Dirección web"><button id="browser-go">Ir</button><button id="browser-external">↗</button></div>
-  <div class="browser-frame-wrap"><iframe id="browser-frame" title="Navegador web" src="https://www.google.com/search?igu=1" referrerpolicy="no-referrer"></iframe><div id="browser-hint">Si una página no permite mostrarse aquí, usa ↗ para abrirla en una pestaña nueva.</div></div>
+<div id="browser-window" class="window app-window chrome-window" data-app-window="browser">
+  <div class="window-header"><div class="window-title"><span class="chrome-logo">🌐</span> Google Chrome</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+  <div class="chrome-tabs" id="chrome-tabs"><button class="chrome-tab active" data-tab="0">＋ Nueva pestaña</button><button id="chrome-new-tab" title="Nueva pestaña">＋</button></div>
+  <div class="browser-toolbar">
+    <button id="browser-back" title="Atrás">‹</button><button id="browser-forward" title="Adelante">›</button><button id="browser-reload" title="Recargar">↻</button><button id="browser-home" title="Inicio">⌂</button>
+    <input id="browser-address" placeholder="Buscar en Google o escribir una dirección" aria-label="Dirección o búsqueda">
+    <select id="browser-engine" aria-label="Motor de búsqueda"><option value="google">Google</option><option value="bing">Bing</option></select>
+    <button id="browser-go">Ir</button><button id="browser-external" title="Abrir en pestaña nueva">↗</button>
+  </div>
+  <div class="chrome-home" id="chrome-home">
+    <div class="chrome-home-content"><div class="chrome-brand"><span>🌐</span> Chrome Web</div>
+      <div class="chrome-search"><input id="chrome-home-search" placeholder="Buscar en Google o escribir una URL"><button id="chrome-home-go">Buscar</button></div>
+      <div class="chrome-engine-pills"><button data-engine-home="google" class="active">Google</button><button data-engine-home="bing">Bing</button></div>
+      <div class="chrome-shortcuts">
+        <button data-quick-url="https://www.google.com/?igu=1"><span>G</span>Google</button>
+        <button data-quick-url="https://www.bing.com/"><span>ⓑ</span>Bing</button>
+        <button data-quick-url="https://www.youtube.com/"><span>▶</span>YouTube</button>
+        <button data-quick-url="https://www.wikipedia.org/"><span>W</span>Wikipedia</button>
+        <button data-quick-url="https://github.com/"><span>⌘</span>GitHub</button>
+        <button data-quick-url="https://www.google.com/maps"><span>📍</span>Maps</button>
+      </div>
+      <p class="chrome-home-note">Google se muestra mediante iframe. Bing usa esta página de inicio personalizada y abre sus resultados con una búsqueda directa.</p>
+    </div>
+  </div>
+  <div class="browser-frame-wrap" id="browser-frame-wrap" hidden><iframe id="browser-frame" title="Navegador web" src="about:blank" referrerpolicy="no-referrer"></iframe><div id="browser-hint">Si una web bloquea el iframe, utiliza ↗ para abrirla en otra pestaña.</div></div>
 </div>
 <div id="store-window" class="window app-window" data-app-window="store">
   <div class="window-header"><div class="window-title">🛍️ Microsoft Store</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
