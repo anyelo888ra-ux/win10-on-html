@@ -54,7 +54,16 @@
   <div class="menu-item">Ordenar por <span>▶</span></div>
   <div class="menu-item" id="refresh-btn">Actualizar</div>
   <hr>
-  <div class="menu-item font-bold">Nuevo <span>▶</span></div>
+  <div class="menu-item font-bold menu-parent" id="new-menu-trigger">Nuevo <span>▶</span>
+    <div class="submenu" id="new-submenu">
+      <div class="menu-item" data-new-item="txt">📄 Documento de texto</div>
+      <div class="menu-item" data-new-item="image">🖼️ Imagen SVG</div>
+      <div class="menu-item" data-new-item="shortcut">🔗 Acceso directo</div>
+      <div class="menu-item" data-new-item="folder">📁 Carpeta</div>
+      <div class="menu-item" data-new-item="zip">🗜️ Carpeta comprimida (ZIP)</div>
+    </div>
+  </div>
+  <div class="menu-item" id="compress-selected-btn">Comprimir selección en ZIP</div>
   <hr>
   <div class="menu-item">Configuración de pantalla</div>
   <div class="menu-item">Personalizar</div>
