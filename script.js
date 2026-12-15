@@ -200,15 +200,14 @@ function saveInstalledApps(){localStorage.setItem('win10-installed-apps',JSON.st
 function openApp(name){
  const win=document.querySelector('[data-app-window="'+name+'"]');
  if(!win)return;
- win.style.display='flex';win.style.transform='';win.style.left='50%';win.style.top='50%';
- win.style.transform='translate(-50%,-50%)';llevarAlFrente(win);startMenu.style.display='none';
+ win.style.display='flex';win.style.transform='none';win.style.left='4%';win.style.top='6%';llevarAlFrente(win);startMenu.style.display='none';
 }
 document.querySelectorAll('[data-launch]').forEach(item=>item.addEventListener('click',()=>openApp(item.dataset.launch)));
 document.querySelectorAll('[data-app-window] [data-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('.window').style.display='none'));
 document.querySelectorAll('[data-app-window] [data-minimize]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('.window').style.display='none'));
 document.querySelectorAll('[data-app-window] [data-maximize]').forEach(btn=>btn.addEventListener('click',()=>{
  const w=btn.closest('.window');const maximized=w.dataset.maximized==='yes';
- if(maximized){w.style.width='min(900px,92vw)';w.style.height='min(650px,82vh)';w.style.left='50%';w.style.top='50%';w.style.transform='translate(-50%,-50%)';w.dataset.maximized='no';}
+ if(maximized){w.style.width='min(900px,92vw)';w.style.height='min(650px,82vh)';w.style.left='4%';w.style.top='6%';w.style.transform='none';w.dataset.maximized='no';}
  else{w.style.width='100vw';w.style.height='calc(100vh - 40px)';w.style.left='0';w.style.top='0';w.style.transform='none';w.dataset.maximized='yes';}
 }));
 /* Store: instalación local de apps de esta simulación */
