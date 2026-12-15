@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Windows 10 Web OS Simulator</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="theme-color" content="#0078d7">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -54,6 +56,11 @@
     <div class="app-item">🌐 Google Chrome</div>
     <div class="app-item">📝 Bloc de notas</div>
     <div class="app-item">🎮 Roblox</div>
+    <div class="app-item" data-launch="browser">🌐 Microsoft Edge</div>
+    <div class="app-item" data-launch="store">🛍️ Microsoft Store</div>
+    <div class="app-item" data-launch="calculator">🧮 Calculadora</div>
+    <div class="app-item" data-launch="settings">⚙️ Configuración</div>
+    <div class="app-item" data-launch="paint">🎨 Paint</div>
   </div>
 </div>
 
@@ -107,6 +114,39 @@
   <div class="window-body" style="padding: 0; background: white;">
     <textarea class="notepad-textarea" placeholder="Empieza a escribir aquí..."></textarea>
   </div>
+</div>
+
+
+<!-- Aplicaciones adicionales de Windows 10 Web Edition -->
+<div id="browser-window" class="window app-window" data-app-window="browser">
+  <div class="window-header"><div class="window-title">🌐 Microsoft Edge</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+  <div class="browser-toolbar"><button id="browser-back" title="Atrás">‹</button><button id="browser-forward" title="Adelante">›</button><button id="browser-reload" title="Recargar">↻</button><input id="browser-address" value="https://www.google.com/search?igu=1" aria-label="Dirección web"><button id="browser-go">Ir</button><button id="browser-external">↗</button></div>
+  <div class="browser-frame-wrap"><iframe id="browser-frame" title="Navegador web" src="https://www.google.com/search?igu=1" referrerpolicy="no-referrer"></iframe><div id="browser-hint">Si una página no permite mostrarse aquí, usa ↗ para abrirla en una pestaña nueva.</div></div>
+</div>
+<div id="store-window" class="window app-window" data-app-window="store">
+  <div class="window-header"><div class="window-title">🛍️ Microsoft Store</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+  <div class="store-layout"><aside><strong>Microsoft Store</strong><p>Inicio</p><p>Aplicaciones</p><p>Biblioteca</p></aside><main><h2>Aplicaciones para tu Windows</h2><p class="store-subtitle">Instala herramientas dentro de esta simulación. No se descargan programas de Windows.</p>
+    <div class="store-grid">
+      <article class="store-card"><div class="store-icon">🧮</div><div><b>Calculadora</b><small>Herramienta de cálculo</small></div><button data-install="calculator">Instalar</button></article>
+      <article class="store-card"><div class="store-icon">🎨</div><div><b>Paint Web</b><small>Dibujo sencillo</small></div><button data-install="paint">Instalar</button></article>
+      <article class="store-card"><div class="store-icon">🗒️</div><div><b>Bloc de notas</b><small>Editor de texto</small></div><button data-install="notepad">Instalar</button></article>
+      <article class="store-card"><div class="store-icon">⚙️</div><div><b>Configuración</b><small>Personaliza el escritorio</small><button data-install="settings">Instalar</button></div></article>
+    </div><p id="store-status" aria-live="polite">Selecciona una aplicación para instalarla.</p>
+  </main></div>
+</div>
+<div id="calculator-window" class="window app-window" data-app-window="calculator">
+ <div class="window-header"><div class="window-title">🧮 Calculadora</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+ <div class="calculator"><input id="calc-display" value="0" readonly><div class="calc-keys">
+ <button data-calc="C">C</button><button data-calc="⌫">⌫</button><button data-calc="÷">÷</button><button data-calc="×">×</button><button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button data-calc="−">−</button><button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button data-calc="+">+</button><button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button data-calc="=">=</button><button data-calc="0">0</button><button data-calc=".">.</button>
+ </div></div>
+</div>
+<div id="settings-window" class="window app-window" data-app-window="settings">
+ <div class="window-header"><div class="window-title">⚙️ Configuración</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+ <div class="settings-content"><h2>Personalización</h2><p>Fondo del escritorio</p><div class="wallpaper-options"><button data-wallpaper="default">Windows 10</button><button data-wallpaper="blue">Azul</button><button data-wallpaper="dark">Oscuro</button></div><p>Windows 10 Web Edition · Simulación en el navegador</p></div>
+</div>
+<div id="paint-window" class="window app-window" data-app-window="paint">
+ <div class="window-header"><div class="window-title">🎨 Paint Web</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+ <div class="paint-toolbar"><label>Color <input id="paint-color" type="color" value="#0078d7"></label><label>Tamaño <input id="paint-size" type="range" min="1" max="24" value="4"></label><button id="paint-clear">Borrar todo</button></div><canvas id="paint-canvas" width="900" height="520"></canvas>
 </div>
 
 <script src="script.js"></script>
