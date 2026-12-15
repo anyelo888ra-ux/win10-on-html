@@ -81,3 +81,38 @@ body.wallpaper-dark #desktop{background-image:linear-gradient(135deg,#161b22,#05
 .malware-lab-body>p{font-size:11px;color:#59636e}
 .desktop-emoji{font-size:34px;height:40px;line-height:40px}
 @media(max-width:650px){.os-sidebar{display:none}.os-main{padding:9px}.os-frame-wrap{height:270px}}
+
+
+/* Google Chrome Web: pestañas, inicio personalizado y buscadores */
+.chrome-window{background:#fff}
+.chrome-tabs{height:34px;display:flex;align-items:end;gap:4px;padding:4px 8px 0;background:#e8edf4;border-bottom:1px solid #cbd2dc}
+.chrome-tab{max-width:190px;min-width:115px;height:29px;padding:0 14px;border:0;border-radius:8px 8px 0 0;background:#dce2ea;color:#394454;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font-size:11px}
+.chrome-tab.active{background:#fff;color:#202a36}
+#chrome-new-tab{width:27px;height:27px;border:0;border-radius:50%;background:transparent;font-size:19px;cursor:pointer;color:#394454}
+#chrome-new-tab:hover{background:#d1d9e4}
+.chrome-window .browser-toolbar{height:48px;flex:0 0 48px;background:#fff;border-bottom:1px solid #e2e5e9;padding:7px 10px}
+.chrome-window .browser-toolbar button{border:0;border-radius:50%;width:30px;height:30px;padding:0;background:transparent;font-size:17px;color:#384454}
+.chrome-window .browser-toolbar button:hover{background:#edf1f5}
+.chrome-window .browser-toolbar input{border:1px solid #e1e5ea;border-radius:18px;background:#f1f3f6;padding:9px 14px;outline:none}
+.chrome-window .browser-toolbar input:focus{background:#fff;border-color:#8ab4f8}
+#browser-engine{border:1px solid #e1e5ea;border-radius:15px;background:#f8f9fb;padding:7px 8px;color:#333;max-width:95px}
+.chrome-home{height:calc(100% - 116px);min-height:280px;overflow:auto;background:#fff;display:grid;place-items:center;padding:25px}
+.chrome-home[hidden],.browser-frame-wrap[hidden]{display:none!important}
+.chrome-home-content{width:min(680px,100%);text-align:center;margin:auto}
+.chrome-brand{font-size:38px;font-weight:600;letter-spacing:-1.5px;color:#303b4a;margin-bottom:28px}
+.chrome-brand span{font-size:36px;margin-right:8px}
+.chrome-search{display:flex;gap:8px;width:100%;max-width:590px;margin:0 auto 15px}
+.chrome-search input{flex:1;min-width:0;border:1px solid #dce1e8;border-radius:24px;padding:14px 18px;font-size:14px;outline:none;box-shadow:0 2px 7px #0000000b}
+.chrome-search input:focus{border-color:#9bbcf2;box-shadow:0 2px 9px #4285f422}
+.chrome-search button{border:0;border-radius:20px;background:#1a73e8;color:#fff;padding:0 20px;cursor:pointer}
+.chrome-engine-pills{display:flex;justify-content:center;gap:8px;margin:0 0 28px}
+.chrome-engine-pills button{border:1px solid #dce1e8;border-radius:18px;padding:7px 17px;background:#fff;color:#445;cursor:pointer}
+.chrome-engine-pills button.active{background:#e8f0fe;border-color:#c6dafc;color:#174ea6}
+.chrome-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(90px,1fr));gap:14px;max-width:470px;margin:0 auto}
+.chrome-shortcuts button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;border-radius:9px;padding:12px 5px;color:#394454;font-size:11px;cursor:pointer}
+.chrome-shortcuts button:hover{background:#f1f4f8}
+.chrome-shortcuts button span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#eef2f7;font-size:20px;font-weight:600}
+.chrome-home-note{margin:25px auto 0;max-width:520px;color:#7a8491;font-size:11px;line-height:1.5}
+.browser-frame-wrap{height:calc(100% - 116px);position:relative;background:white}
+.browser-frame-wrap iframe{width:100%;height:100%;border:0;background:white}
+@media(max-width:650px){.chrome-window .browser-toolbar{gap:2px;padding:5px}.chrome-window .browser-toolbar button{width:25px}.chrome-home{padding:14px}.chrome-brand{font-size:30px}.chrome-shortcuts{gap:4px}}
