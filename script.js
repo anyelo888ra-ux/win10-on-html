@@ -405,7 +405,7 @@ function createZip(files){
 document.getElementById('compress-selected-btn').addEventListener('click',()=>{
  const selected=[...document.querySelectorAll('.shortcut.selected[data-virtual]')];
  if(!selected.length){alert('Primero selecciona un archivo o carpeta del escritorio.');customMenu.style.display='none';return;}
- const files=selected.map(icon=>({name:icon.dataset.virtualName,data:icon._fileBlob||icon.dataset.virtualContent||icon.dataset.virtualUrl||''}));
+ const files=selected.map(icon=>({name:icon.dataset.virtualName,data:icon._fileBytes||icon.dataset.virtualContent||icon.dataset.virtualUrl||''}));
  const name=safeFileName(prompt('Nombre del ZIP:','Archivos comprimidos.zip'),'Archivos comprimidos.zip');
  if(!name){customMenu.style.display='none';return;}
  const filename=/\.zip$/i.test(name)?name:name+'.zip';
