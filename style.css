@@ -31,3 +31,9 @@ body.wallpaper-dark #desktop{background-image:linear-gradient(135deg,#161b22,#05
 
 /* Mantener las ventanas compatibles con el arrastre clásico */
 .app-window{left:4%;top:6%;transform:none}
+
+/* Accesos directos adicionales del escritorio */
+.desktop-icons{max-height:calc(100% - 30px);overflow-y:auto;scrollbar-width:none}
+.desktop-icons::-webkit-scrollbar{display:none}
+.desktop-icons .shortcut img{width:38px;height:38px;object-fit:contain;image-rendering:auto}
+.desktop-icons .shortcut{min-height:62px}
