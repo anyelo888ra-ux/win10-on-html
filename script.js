@@ -413,3 +413,90 @@ document.getElementById('compress-selected-btn').addEventListener('click',()=>{
  virtualDesktopItems.push({type:'zip',name:filename,data:blob});
  downloadBlob(filename,blob);customMenu.style.display='none';
 });
+
+
+/* Escritorio: selección azul transparente y arrastre de accesos directos */
+const selectionBox=document.createElement('div');selectionBox.className='desktop-selection-box';selectionBox.hidden=true;desktop.appendChild(selectionBox);
+let selecting=false,selectOrigin=null,movingIcon=null,moveOrigin=null,iconOrigin=null,dragMoved=false;
+function desktopCoords(e){const r=desktop.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function rectsOverlap(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
+desktop.addEventListener('pointerdown',e=>{
+ if(e.button!==0||e.target.closest('.shortcut,.window,#taskbar,#custom-menu,#start-menu'))return;
+ selecting=true;dragMoved=false;selectOrigin=desktopCoords(e);selectionBox.hidden=false;
+ selectionBox.style.left=selectOrigin.x+'px';selectionBox.style.top=selectOrigin.y+'px';selectionBox.style.width='0';selectionBox.style.height='0';
+ document.querySelectorAll('.desktop-icons .shortcut').forEach(x=>x.classList.remove('selected'));
+});
+document.querySelectorAll('.desktop-icons .shortcut').forEach(icon=>icon.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;movingIcon=icon;moveOrigin={x:e.clientX,y:e.clientY};
+ const a=icon.getBoundingClientRect(),b=desktop.getBoundingClientRect();iconOrigin={x:a.left-b.left,y:a.top-b.top};
+}));
+document.addEventListener('pointermove',e=>{
+ if(selecting&&selectOrigin){
+  const p=desktopCoords(e),l=Math.min(p.x,selectOrigin.x),t=Math.min(p.y,selectOrigin.y),w=Math.abs(p.x-selectOrigin.x),h=Math.abs(p.y-selectOrigin.y);
+  selectionBox.style.left=l+'px';selectionBox.style.top=t+'px';selectionBox.style.width=w+'px';selectionBox.style.height=h+'px';
+  if(w>3||h>3)dragMoved=true;
+  const box={left:l,top:t,right:l+w,bottom:t+h},d=desktop.getBoundingClientRect();
+  document.querySelectorAll('.desktop-icons .shortcut').forEach(icon=>{const r=icon.getBoundingClientRect();icon.classList.toggle('selected',rectsOverlap(box,{left:r.left-d.left,top:r.top-d.top,right:r.right-d.left,bottom:r.bottom-d.top}));});
+ }
+ if(movingIcon&&moveOrigin&&iconOrigin){
+  const dx=e.clientX-moveOrigin.x,dy=e.clientY-moveOrigin.y;
+  if(Math.abs(dx)+Math.abs(dy)>4)dragMoved=true;
+  if(dragMoved){movingIcon.style.position='absolute';movingIcon.style.left=Math.max(0,Math.min(desktop.clientWidth-movingIcon.offsetWidth,iconOrigin.x+dx))+'px';movingIcon.style.top=Math.max(0,Math.min(desktop.clientHeight-movingIcon.offsetHeight,iconOrigin.y+dy))+'px';movingIcon.classList.add('dragging');}
+ }
+});
+document.addEventListener('pointerup',()=>{
+ if(selecting){selecting=false;selectionBox.hidden=true;}
+ if(movingIcon){movingIcon.classList.remove('dragging');movingIcon=null;moveOrigin=null;iconOrigin=null;}
+});
+
+/* OS Lab: AuraOS y Win12 dentro de un visor web */
+let activeOsUrl='';const osFrame=document.getElementById('os-frame'),osEmpty=document.getElementById('os-empty');
+document.querySelectorAll('[data-os-url]').forEach(btn=>btn.addEventListener('click',()=>{
+ activeOsUrl=btn.dataset.osUrl;document.getElementById('os-current-name').textContent=btn.querySelector('b').textContent;
+ osFrame.src=activeOsUrl;osFrame.style.display='block';osEmpty.style.display='none';
+}));
+document.getElementById('os-open-external').addEventListener('click',()=>{if(activeOsUrl)window.open(activeOsUrl,'_blank','noopener');});
+document.getElementById('os-stop').addEventListener('click',()=>{osFrame.src='about:blank';osFrame.style.display='none';osEmpty.style.display='grid';document.getElementById('os-current-name').textContent='Visor apagado';activeOsUrl='';});
+
+/* Terminal con intérprete BAT limitado: nunca usa eval ni ejecuta archivos del sistema */
+const termOut=document.getElementById('terminal-output'),termInput=document.getElementById('terminal-input');
+function termPrint(s=''){termOut.textContent+=(termOut.textContent?'\\n':'')+s;termOut.scrollTop=termOut.scrollHeight;}
+function safeBat(source){String(source).split(/\\r?\\n/).forEach(line=>{const x=line.trim();if(!x||x.startsWith('@')||x.startsWith('::')||/^rem\\s/i.test(x))return;safeBatCommand(x);});}
+function safeBatCommand(line){
+ const cmd=(line.trim().split(/\\s+/)[0]||'').toLowerCase(),arg=line.trim().slice(cmd.length).trim();
+ if(cmd==='echo')termPrint(arg.toLowerCase()==='off'?'':arg);
+ else if(cmd==='cls'||cmd==='clear')termOut.textContent='';
+ else if(cmd==='help')termPrint('Comandos: ECHO, CLS, DIR, VER, TITLE, COLOR, PAUSE, HELP');
+ else if(cmd==='ver')termPrint('Windows Web Edition [simulación]');
+ else if(cmd==='dir')termPrint('Directorio simulado: Desktop, Documents, Pictures, Apps');
+ else if(cmd==='title')termPrint('Título simulado: '+arg);
+ else if(cmd==='color')termPrint('COLOR solo cambia texto de ejemplo en esta terminal.');
+ else if(cmd==='pause')termPrint('PAUSE omitido en el simulador.');
+ else if(cmd==='exit')termPrint('Script finalizado.');
+ else termPrint('Comando no disponible en el sandbox: '+cmd);
+}
+function runTerminalLine(){const line=termInput.value.trim();if(!line)return;termPrint('C:\\Users\\User> '+line);safeBatCommand(line);termInput.value='';}
+document.getElementById('terminal-run').addEventListener('click',runTerminalLine);
+termInput.addEventListener('keydown',e=>{if(e.key==='Enter')runTerminalLine();});
+document.getElementById('terminal-run-bat').addEventListener('click',()=>safeBat(document.getElementById('bat-editor').value));
+document.getElementById('terminal-clear').addEventListener('click',()=>termOut.textContent='');
+/* Crear archivos .BAT de ejemplo y abrirlos en el intérprete seguro */
+const batOption=document.querySelector('[data-new-item="bat"]');
+if(batOption)batOption.addEventListener('click',()=>{
+ const filename=(prompt('Nombre del script BAT:','Nuevo script.bat')||'').trim();if(!filename)return;
+ const content=prompt('Contenido BAT (comandos simulados):','@echo off\\necho Hola\\nver\\ndir')||'';
+ const fileName=/\\.bat$/i.test(filename)?filename:filename+'.bat';
+ const icon=makeDesktopIcon('txt',fileName,content);
+ icon.dataset.virtual='bat';
+ icon.addEventListener('dblclick',()=>{document.getElementById('bat-editor').value=content;openApp('terminal');});
+});
+
+/* Malware Lab visual: patrón GDI inventado y cursor falso local */
+const gdiStage=document.getElementById('gdi-stage'),gdiCanvas=document.getElementById('gdi-canvas'),gdiCtx=gdiCanvas.getContext('2d'),fakeCursor=document.getElementById('fake-cursor');
+let gdiTimer=null,gdiCount=0,gdiAudio=null;
+function drawGdi(){const w=gdiCanvas.width,h=gdiCanvas.height;gdiCtx.fillStyle='rgba(5,9,22,.22)';gdiCtx.fillRect(0,0,w,h);
+ for(let i=0;i<14;i++){const x=(Math.sin(gdiCount*.035+i*2.1)*.5+.5)*w,y=(Math.cos(gdiCount*.027+i*1.7)*.5+.5)*h;gdiCtx.strokeStyle='hsl('+((gdiCount*3+i*27)%360)+' 95% 62%)';gdiCtx.lineWidth=2;gdiCtx.strokeRect(x,y,35+(i*17)%130,24+(i*13)%85);}gdiCount++;}
+function demoBeep(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!gdiAudio)gdiAudio=new AC();const o=gdiAudio.createOscillator(),g=gdiAudio.createGain();o.frequency.value=440+(gdiCount%4)*65;g.gain.value=.025;o.connect(g);g.connect(gdiAudio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,gdiAudio.currentTime+.08);o.stop(gdiAudio.currentTime+.09);}catch{}}
+document.getElementById('gdi-start').addEventListener('click',()=>{if(gdiTimer)return;fakeCursor.classList.add('active');document.getElementById('gdi-stage-label').textContent='Efecto ficticio activo · pulsa Detener para restaurar';gdiTimer=setInterval(()=>{drawGdi();if(document.getElementById('gdi-sound').checked&&gdiCount%20===0)demoBeep();},75);});
+document.getElementById('gdi-stop').addEventListener('click',()=>{if(gdiTimer)clearInterval(gdiTimer);gdiTimer=null;fakeCursor.classList.remove('active');gdiCtx.clearRect(0,0,gdiCanvas.width,gdiCanvas.height);document.getElementById('gdi-stage-label').textContent='Demo detenida · cursor falso limitado a este panel';});
+gdiStage.addEventListener('pointermove',e=>{const r=gdiStage.getBoundingClientRect();fakeCursor.style.left=(e.clientX-r.left)+'px';fakeCursor.style.top=(e.clientY-r.top)+'px';});
