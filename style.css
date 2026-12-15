@@ -52,7 +52,7 @@ body.wallpaper-dark #desktop{background-image:linear-gradient(135deg,#161b22,#05
 .desktop-icons{position:absolute;inset:12px auto 8px 8px;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 20px);overflow:visible;z-index:2}
 .desktop-icons .shortcut{touch-action:none;user-select:none}
 .desktop-icons .shortcut.dragging{position:absolute;z-index:30;opacity:.88}
-.desktop-selection-box{position:absolute;border:1px solid #8ac7ff;background:rgba(0,120,215,.24);pointer-events:none;z-index:8000}
+.desktop-icons{position:static;inset:auto;width:100%;height:100%;max-height:none;overflow:visible}\n.desktop-selection-box{position:absolute;border:1px solid #8ac7ff;background:rgba(0,120,215,.24);pointer-events:none;z-index:8000}
 .window{resize:both;min-width:300px;min-height:190px;max-width:96vw;max-height:calc(100vh - 48px);overflow:auto}
 .os-hub-body{display:flex;flex:1;min-height:0;background:#f4f6f9;color:#222}
 .os-sidebar{width:165px;padding:18px;background:#e8edf3;display:flex;flex-direction:column;gap:16px;font-size:12px}
