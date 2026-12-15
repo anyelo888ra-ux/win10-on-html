@@ -47,3 +47,37 @@ body.wallpaper-dark #desktop{background-image:linear-gradient(135deg,#161b22,#05
 .submenu .menu-item{padding:8px 12px;white-space:nowrap;font-size:12px}
 .submenu .menu-item:hover{background:#91c9f7}
 .desktop-icons .shortcut[data-virtual="txt"] img,.desktop-icons .shortcut[data-virtual="image"] img,.desktop-icons .shortcut[data-virtual="shortcut"] img,.desktop-icons .shortcut[data-virtual="folder"] img,.desktop-icons .shortcut[data-virtual="zip"] img{width:38px;height:38px}
+
+/* Escritorio: iconos movibles y selección */
+.desktop-icons{position:absolute;inset:12px auto 8px 8px;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 20px);overflow:visible;z-index:2}
+.desktop-icons .shortcut{touch-action:none;user-select:none}
+.desktop-icons .shortcut.dragging{position:absolute;z-index:30;opacity:.88}
+.desktop-selection-box{position:absolute;border:1px solid #8ac7ff;background:rgba(0,120,215,.24);pointer-events:none;z-index:8000}
+.window{resize:both;min-width:300px;min-height:190px;max-width:96vw;max-height:calc(100vh - 48px);overflow:auto}
+.os-hub-body{display:flex;flex:1;min-height:0;background:#f4f6f9;color:#222}
+.os-sidebar{width:165px;padding:18px;background:#e8edf3;display:flex;flex-direction:column;gap:16px;font-size:12px}
+.os-main{padding:16px;flex:1;min-width:0;overflow:auto}.os-main h2{font-size:19px;margin-bottom:7px}.os-main p{font-size:12px;color:#566;margin-bottom:10px}
+.os-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:12px 0}
+.os-cards button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:13px;border:1px solid #d2d9e2;border-radius:7px;background:white;cursor:pointer;color:#222}
+.os-cards button:disabled{opacity:.55;cursor:not-allowed}.os-cards button span{font-size:26px}.os-cards small{font-size:10px;color:#667}
+.os-toolbar{display:flex;gap:8px;align-items:center;margin:10px 0}.os-toolbar span{margin-right:auto;font-size:12px}.os-toolbar button,.terminal-actions button,.lab-controls button{padding:7px 10px;border:1px solid #bbc5d0;background:#fff;border-radius:4px;cursor:pointer}
+.os-frame-wrap{height:370px;min-height:200px;background:#15191f;border:1px solid #333;position:relative}
+.os-frame-wrap iframe{display:none;width:100%;height:100%;border:0;background:white}
+#os-empty{height:100%;display:grid;place-items:center;color:#cbd5df;text-align:center;font-size:13px;padding:20px}
+.os-note{margin-top:8px!important}
+.terminal-body{background:#0c1118;color:#d7e3ef;padding:12px;display:flex;flex-direction:column;flex:1;min-height:0;font:13px Consolas,monospace}
+#terminal-output{white-space:pre-wrap;overflow:auto;flex:1;line-height:1.5}
+#bat-editor{height:105px;resize:vertical;background:#111a24;color:#d7e3ef;border:1px solid #35404c;padding:8px;font:12px Consolas,monospace}
+.terminal-input-row{display:flex;gap:7px;align-items:center;padding:8px 0}.terminal-input-row input{flex:1;min-width:0;background:#111a24;border:1px solid #35404c;color:#fff;padding:8px;font:inherit}
+.terminal-input-row button{background:#1769aa;color:white;border:0;padding:8px 12px;cursor:pointer}.terminal-actions{display:flex;gap:8px}.terminal-actions button{background:#1a2531;color:#d7e3ef;border-color:#35404c}
+.malware-lab-body{padding:13px;background:#f5f6f8;color:#20242a;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:auto}
+.lab-warning{padding:9px;background:#fff4d8;border:1px solid #edcf83;color:#6d4d00;font-size:12px}
+.lab-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lab-controls label{font-size:12px}
+#gdi-stage{height:350px;min-height:210px;position:relative;overflow:hidden;background:#090d17;border:1px solid #333;cursor:none}
+#gdi-canvas{width:100%;height:100%;display:block}
+#fake-cursor{position:absolute;left:50%;top:50%;font-size:27px;color:white;text-shadow:0 1px 5px #000;pointer-events:none;display:none;z-index:2;filter:drop-shadow(0 0 3px #00d9ff)}
+#fake-cursor.active{display:block}
+#gdi-stage-label{position:absolute;bottom:8px;left:10px;color:#dce7ff;background:#0009;padding:5px 8px;font-size:11px;pointer-events:none}
+.malware-lab-body>p{font-size:11px;color:#59636e}
+.desktop-emoji{font-size:34px;height:40px;line-height:40px}
+@media(max-width:650px){.os-sidebar{display:none}.os-main{padding:9px}.os-frame-wrap{height:270px}}
