@@ -57,6 +57,7 @@
   <div class="menu-item font-bold menu-parent" id="new-menu-trigger">Nuevo <span>▶</span>
     <div class="submenu" id="new-submenu">
       <div class="menu-item" data-new-item="txt">📄 Documento de texto</div>
+      <div class="menu-item" data-new-item="bat">⚙️ Script por lotes (.bat)</div>
       <div class="menu-item" data-new-item="image">🖼️ Imagen SVG</div>
       <div class="menu-item" data-new-item="bitmap">▧ Imagen de mapa de bits (.bmp)</div>
       <div class="menu-item" data-new-item="shortcut">🔗 Acceso directo</div>
@@ -88,7 +89,7 @@
     <div class="app-item" data-launch="store">🛍️ Microsoft Store</div>
     <div class="app-item" data-launch="calculator">🧮 Calculadora</div>
     <div class="app-item" data-launch="settings">⚙️ Configuración</div>
-    <div class="app-item" data-launch="paint">🎨 Paint</div>
+    <div class="app-item" data-launch="paint">🎨 Paint</div>\n    <div class="app-item" data-launch="terminal">⌨️ Terminal</div>\n    <div class="app-item" data-launch="os-hub">🖥️ OS Lab</div>\n    <div class="app-item" data-launch="malware-lab">🧪 Malware Lab (demo)</div>
   </div>
 </div>
 
@@ -177,7 +178,37 @@
  <div class="paint-toolbar"><label>Color <input id="paint-color" type="color" value="#0078d7"></label><label>Tamaño <input id="paint-size" type="range" min="1" max="24" value="4"></label><button id="paint-clear">Borrar todo</button></div><canvas id="paint-canvas" width="900" height="520"></canvas>
 </div>
 
-<script src="script.js"></script>
+
+<div id="os-hub-window" class="window app-window" data-app-window="os-hub">
+ <div class="window-header"><div class="window-title">🖥️ OS Lab · Visor web</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+ <div class="os-hub-body"><aside class="os-sidebar"><b>Entorno de sistemas</b><p>Biblioteca</p><p>Máquinas web</p><p>Configuración</p></aside><main class="os-main">
+ <h2>Iniciar un sistema operativo web</h2><p>Visor de sistemas web en iframe, con un menú inspirado en VMware/VirtualBox. No es una máquina virtual real ni emula hardware.</p>
+ <div class="os-cards">
+ <button data-os-url="https://auraoslinux.duckdns.org/"><span>🐧</span><b>AuraOS Linux</b><small>auraoslinux.duckdns.org</small></button>
+ <button data-os-url="https://win12-online.github.io/win12/boot.html"><span>🪟</span><b>Windows 12 Online</b><small>win12-online.github.io</small></button>
+ <button disabled><span>💿</span><b>Retro Core OS</b><small>Pendiente de que añadas su HTML</small></button>
+ </div><div class="os-toolbar"><span id="os-current-name">Ningún sistema iniciado</span><button id="os-open-external">Abrir en pestaña</button><button id="os-stop">Apagar visor</button></div>
+ <div class="os-frame-wrap"><div id="os-empty">Selecciona un sistema para iniciarlo aquí.</div><iframe id="os-frame" title="Sistema operativo web" sandbox="allow-scripts allow-forms allow-popups allow-downloads" loading="lazy"></iframe></div>
+ <p class="os-note">Si una web bloquea el iframe, utiliza «Abrir en pestaña».</p></main></div>
+</div>
+<div id="terminal-window" class="window app-window" data-app-window="terminal">
+ <div class="window-header"><div class="window-title">⌨️ Terminal · BAT Sandbox</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+ <div class="terminal-body"><div id="terminal-output">Windows Web Terminal [simulado]\nEscribe HELP. Los scripts BAT se interpretan aquí; nunca se ejecutan en Windows.</div>
+ <textarea id="bat-editor" spellcheck="false">@echo off
+echo Hola desde mi BAT
+ver
+dir
+echo Terminado</textarea><div class="terminal-input-row"><span>C:\Users\User&gt;</span><input id="terminal-input" autocomplete="off"><button id="terminal-run">Ejecutar</button></div>
+ <div class="terminal-actions"><button id="terminal-run-bat">Ejecutar BAT del editor</button><button id="terminal-clear">Limpiar</button></div></div>
+</div>
+<div id="malware-lab-window" class="window app-window" data-app-window="malware-lab">
+ <div class="window-header"><div class="window-title">🧪 Malware Lab · Efectos visuales seguros</div><div class="window-controls"><div class="control-btn" data-minimize>—</div><div class="control-btn" data-maximize>□</div><div class="control-btn close-btn" data-close>✕</div></div></div>
+ <div class="malware-lab-body"><div class="lab-warning">Demo ficticia: no hay EXE, malware real ni control del mouse del sistema.</div>
+ <div class="lab-controls"><button id="gdi-start">Iniciar efecto GDI</button><button id="gdi-stop">Detener / restaurar</button><label><input id="gdi-sound" type="checkbox" checked> Sonido</label></div>
+ <div id="gdi-stage"><canvas id="gdi-canvas" width="900" height="480"></canvas><div id="fake-cursor">➤</div><div id="gdi-stage-label">Demo detenida · cursor falso limitado a este panel</div></div>
+ <p>Los patrones y el cursor animado solo aparecen dentro de esta ventana.</p></div>
+</div>
+\n<script src="script.js"></script>
 
 </body>
 </html>
