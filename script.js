@@ -282,3 +282,127 @@ document.getElementById('paint-clear').addEventListener('click',()=>paintCtx.cle
 /* Bloc de notas: guardar el contenido automáticamente */
 const noteArea=document.querySelector('.notepad-textarea');
 if(noteArea){noteArea.value=localStorage.getItem('win10-notepad-text')||'';noteArea.addEventListener('input',()=>localStorage.setItem('win10-notepad-text',noteArea.value));}
+
+
+/* ==========================================
+   MENÚ NUEVO: archivos y carpetas del escritorio
+   Los elementos se guardan localmente en este navegador.
+========================================== */
+const virtualDesktopItems=[];
+const desktopIconArea=document.querySelector('.desktop-icons');
+const newMenuTrigger=document.getElementById('new-menu-trigger');
+document.querySelectorAll('[data-new-item]').forEach(option=>option.addEventListener('click',()=>{
+ const type=option.dataset.newItem;
+ customMenu.style.display='none';
+ createVirtualDesktopItem(type);
+}));
+function safeFileName(value,fallback){
+ const cleaned=String(value||'').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ');
+ return cleaned||fallback;
+}
+function makeDesktopIcon(type,name,content='',extra={}){
+ const icon=document.createElement('div');
+ icon.className='shortcut';
+ icon.dataset.virtual=type;
+ icon.dataset.virtualName=name;
+ icon.dataset.virtualContent=content;
+ if(extra.url)icon.dataset.virtualUrl=extra.url;
+ const glyph={txt:'📄',image:'🖼️',shortcut:'🌐',folder:'📁',zip:'🗜️'}[type]||'📄';
+ const img=document.createElement('div');
+ img.textContent=glyph;img.style.fontSize='34px';img.style.height='40px';img.style.lineHeight='40px';
+ const label=document.createElement('span');label.textContent=name;
+ icon.append(img,label);
+ desktopIconArea.appendChild(icon);
+ icon.addEventListener('click',e=>{
+  e.stopPropagation();
+  document.querySelectorAll('.shortcut').forEach(s=>s.classList.remove('selected'));
+  icon.classList.add('selected');
+ });
+ icon.addEventListener('dblclick',e=>{
+  e.stopPropagation();
+  if(type==='txt'){
+   noteArea.value=icon.dataset.virtualContent||'';
+   localStorage.setItem('win10-notepad-text',noteArea.value);
+   notepadWindow.style.display='flex';llevarAlFrente(notepadWindow);
+  }else if(type==='image'){
+   downloadTextFile(name,icon.dataset.virtualContent||'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"></svg>','image/svg+xml');
+  }else if(type==='shortcut'){
+   window.open(icon.dataset.virtualUrl,'_blank','noopener');
+  }else if(type==='folder'){
+   const children=virtualDesktopItems.filter(x=>x.parent===name).map(x=>x.name);
+   alert(children.length?'Contenido de '+name+':\\n'+children.join('\\n'):'La carpeta está vacía.');
+  }else if(type==='zip'){
+   downloadBlob(name,icon._zipBlob||createZip([{name:'LEEME.txt',data:'Archivo ZIP creado en Windows 10 Web Edition.'}]));
+  }
+ });
+ return icon;
+}
+function createVirtualDesktopItem(type){
+ if(type==='txt'){
+  const name=safeFileName(prompt('Nombre del documento:','Nuevo documento.txt'),'Nuevo documento.txt');
+  if(name===null)return;
+  const filename=/\.txt$/i.test(name)?name:name+'.txt';
+  const content=prompt('Contenido inicial del documento:','')??'';
+  virtualDesktopItems.push({type,name:filename,data:content});
+  makeDesktopIcon('txt',filename,content);
+ }else if(type==='image'){
+  const name=safeFileName(prompt('Nombre de la imagen SVG:','Nueva imagen.svg'),'Nueva imagen.svg');
+  const filename=/\.svg$/i.test(name)?name:name+'.svg';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400"><rect width="640" height="400" fill="#ffffff"/><text x="320" y="205" text-anchor="middle" font-family="Arial" font-size="28" fill="#0078d7">Nueva imagen</text></svg>';
+  virtualDesktopItems.push({type,name:filename,data:svg});
+  makeDesktopIcon('image',filename,svg);
+ }else if(type==='shortcut'){
+  const name=safeFileName(prompt('Nombre del acceso directo:','Mi acceso directo'),'Mi acceso directo');
+  let url=(prompt('Dirección web (URL):','https://')||'').trim();
+  if(!url)return;
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  virtualDesktopItems.push({type,name,data:url});
+  makeDesktopIcon('shortcut',name,'',{url});
+ }else if(type==='folder'){
+  const name=safeFileName(prompt('Nombre de la carpeta:','Nueva carpeta'),'Nueva carpeta');
+  if(!name)return;
+  virtualDesktopItems.push({type,name,data:''});
+  makeDesktopIcon('folder',name,'');
+ }else if(type==='zip'){
+  const name=safeFileName(prompt('Nombre del archivo ZIP:','Nueva carpeta comprimida.zip'),'Nueva carpeta comprimida.zip');
+  const filename=/\.zip$/i.test(name)?name:name+'.zip';
+  const blob=createZip([]);
+  const icon=makeDesktopIcon('zip',filename,'');icon._zipBlob=blob;
+  virtualDesktopItems.push({type,name:filename,data:blob});
+  downloadBlob(filename,blob);
+ }
+}
+function downloadTextFile(name,content,mime='text/plain'){
+ downloadBlob(name,new Blob([content],{type:mime+';charset=utf-8'}));
+}
+function downloadBlob(name,blob){
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+/* Generador ZIP sencillo (formato ZIP estándar, método "store", sin comprimir). */
+function createZip(files){
+ const encoder=new TextEncoder(),localParts=[],centralParts=[];let offset=0;
+ const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+ const crc32=bytes=>{let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;};
+ const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+ for(const file of files){
+  const name=encoder.encode(file.name),data=typeof file.data==='string'?encoder.encode(file.data):new Uint8Array(file.data||[]),crc=crc32(data);
+  const local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name,...data]);
+  localParts.push(local);
+  const central=new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name]);
+  centralParts.push(central);offset+=local.length;
+ }
+ const centralSize=centralParts.reduce((s,p)=>s+p.length,0);
+ const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(centralSize),...u32(offset),...u16(0)]);
+ return new Blob([...localParts,...centralParts,end],{type:'application/zip'});
+}
+document.getElementById('compress-selected-btn').addEventListener('click',()=>{
+ const selected=[...document.querySelectorAll('.shortcut.selected[data-virtual]')];
+ if(!selected.length){alert('Primero selecciona un archivo o carpeta del escritorio.');customMenu.style.display='none';return;}
+ const files=selected.map(icon=>({name:icon.dataset.virtualName,data:icon.dataset.virtualContent||icon.dataset.virtualUrl||''}));
+ const name=safeFileName(prompt('Nombre del ZIP:','Archivos comprimidos.zip'),'Archivos comprimidos.zip');
+ if(!name){customMenu.style.display='none';return;}
+ const filename=/\.zip$/i.test(name)?name:name+'.zip';
+ const blob=createZip(files);const zipIcon=makeDesktopIcon('zip',filename,'');zipIcon._zipBlob=blob;
+ virtualDesktopItems.push({type:'zip',name:filename,data:blob});
+ downloadBlob(filename,blob);customMenu.style.display='none';
+});
