@@ -307,7 +307,7 @@ function makeDesktopIcon(type,name,content='',extra={}){
  icon.dataset.virtualName=name;
  icon.dataset.virtualContent=content;
  if(extra.url)icon.dataset.virtualUrl=extra.url;
- const glyph={txt:'📄',image:'🖼️',shortcut:'🌐',folder:'📁',zip:'🗜️'}[type]||'📄';
+ const glyph={txt:'📄',image:'🖼️',bitmap:'▧',shortcut:'🌐',folder:'📁',zip:'🗜️'}[type]||'📄';
  const img=document.createElement('div');
  img.textContent=glyph;img.style.fontSize='34px';img.style.height='40px';img.style.lineHeight='40px';
  const label=document.createElement('span');label.textContent=name;
@@ -372,6 +372,13 @@ function createVirtualDesktopItem(type){
   downloadBlob(filename,blob);
  }
 }
+function createBlankBmp(width,height){
+ const rowSize=Math.ceil(width*3/4)*4,dataSize=rowSize*height,buffer=new ArrayBuffer(54+dataSize),v=new DataView(buffer);
+ v.setUint8(0,0x42);v.setUint8(1,0x4d);v.setUint32(2,54+dataSize,true);v.setUint32(10,54,true);
+ v.setUint32(14,40,true);v.setInt32(18,width,true);v.setInt32(22,-height,true);v.setUint16(26,1,true);v.setUint16(28,24,true);v.setUint32(34,dataSize,true);
+ const bytes=new Uint8Array(buffer);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const p=54+y*rowSize+x*3;bytes[p]=255;bytes[p+1]=255;bytes[p+2]=255;}
+ return buffer;
+}
 function downloadTextFile(name,content,mime='text/plain'){
  downloadBlob(name,new Blob([content],{type:mime+';charset=utf-8'}));
 }
@@ -385,7 +392,7 @@ function createZip(files){
  const crc32=bytes=>{let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;};
  const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
  for(const file of files){
-  const name=encoder.encode(file.name),data=typeof file.data==='string'?encoder.encode(file.data):new Uint8Array(file.data||[]),crc=crc32(data);
+  const name=encoder.encode(file.name),data=typeof file.data==='string'?encoder.encode(file.data):file.data instanceof Blob?new Uint8Array([]):new Uint8Array(file.data||[]),crc=crc32(data);
   const local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name,...data]);
   localParts.push(local);
   const central=new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name]);
@@ -398,7 +405,7 @@ function createZip(files){
 document.getElementById('compress-selected-btn').addEventListener('click',()=>{
  const selected=[...document.querySelectorAll('.shortcut.selected[data-virtual]')];
  if(!selected.length){alert('Primero selecciona un archivo o carpeta del escritorio.');customMenu.style.display='none';return;}
- const files=selected.map(icon=>({name:icon.dataset.virtualName,data:icon.dataset.virtualContent||icon.dataset.virtualUrl||''}));
+ const files=selected.map(icon=>({name:icon.dataset.virtualName,data:icon._fileBlob||icon.dataset.virtualContent||icon.dataset.virtualUrl||''}));
  const name=safeFileName(prompt('Nombre del ZIP:','Archivos comprimidos.zip'),'Archivos comprimidos.zip');
  if(!name){customMenu.style.display='none';return;}
  const filename=/\.zip$/i.test(name)?name:name+'.zip';
