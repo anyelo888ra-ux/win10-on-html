@@ -203,6 +203,18 @@ function openApp(name){
  win.style.display='flex';win.style.transform='none';win.style.left='4%';win.style.top='6%';llevarAlFrente(win);startMenu.style.display='none';
 }
 document.querySelectorAll('[data-launch]').forEach(item=>item.addEventListener('click',()=>openApp(item.dataset.launch)));
+/* Accesos directos del escritorio: doble clic para abrir la aplicación */
+document.querySelectorAll('[data-desktop-launch]').forEach(item=>{
+ item.addEventListener('dblclick',e=>{
+  e.stopPropagation();
+  const name=item.dataset.desktopLaunch;
+  if(name==='notepad'){
+   notepadWindow.style.display='flex';
+   startMenu.style.display='none';
+   llevarAlFrente(notepadWindow);
+  }else openApp(name);
+ });
+});
 document.querySelectorAll('[data-app-window] [data-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('.window').style.display='none'));
 document.querySelectorAll('[data-app-window] [data-minimize]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('.window').style.display='none'));
 document.querySelectorAll('[data-app-window] [data-maximize]').forEach(btn=>btn.addEventListener('click',()=>{
